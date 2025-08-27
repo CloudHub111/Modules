@@ -1,0 +1,58 @@
+--[[
+Useful Script To Tween Players Without TweenService And Can Actually Noclip Also Good For Making Auto Collect or Auto Attack Script
+Originally made by Vortex in scriptblox
+Remade by me(Kkk1_ in scriptblox)
+]]--
+local Mod={}
+local P, L = game:GetService("Players"), game:GetService("Players").LocalPlayer
+local C = L.Character or L.CharacterAdded:Wait()
+local H = C:WaitForChild("HumanoidRootPart")
+local Hum = C:WaitForChild("Humanoid")
+
+local function Pivot(M:Model, CF:CFrame) -- Credit To Voxul
+    M:PivotTo(CF)
+    for i, v in ipairs(M:GetDescendants()) do
+        if v:IsA"BasePart" then
+            v.AssemblyLinearVelocity = Vector3.zero
+            v.AssemblyAngularVelocity = Vector3.zero
+        end
+    end
+end
+
+local function Mod.To(T, Speed, LI, CB)
+Hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+Hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+Hum:ChangeState(Enum.HumanoidStateType.Physics)
+Hum.PlatformStand = true
+
+for i,v in C:GetDescendants() do
+	if v:IsA("BasePart") then
+		v.CanCollide = false
+		v.CanTouch = false
+		v.Massless = true
+	end
+end
+
+    if not T then return end
+    local D, S = (H.Position - T.Position).Magnitude, math.min(Speed * task.wait(), (H.Position - T.Position).Magnitude * 0.5)
+    H.Velocity = Vector3.new(1, 1, 1)
+    if D > LI then
+        Pivot(C, CFrame.new(H.Position:Lerp(T.Position, S / D)) * CFrame.Angles(math.rad(180), 0, 0))
+    else
+Hum:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+Hum:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+Hum:ChangeState(Enum.HumanoidStateType.Landed)
+Hum.PlatformStand = false
+
+for i,v in C:GetDescendants() do
+	if v:IsA("BasePart") then
+		v.CanCollide = true
+		v.CanTouch = true
+		v.Massless = false
+	end
+end
+        CB()
+    end
+end
+
+return Mod
